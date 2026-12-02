@@ -1,105 +1,126 @@
-# 项目协作约定
+# AGENTS.md — Ali-CCP 多目标精排项目协作与实验规范
 
-## 项目目标与参考材料
+> **最后更新**：2026-12-02  
+> **定位**：`推荐算法实习准备学习路径与周计划_v2.md` 中的**项目一（基本盘主线 · 反同质化升级版）**——千万级电商精排场景下的多目标建模（PLE/DIN）、硬件友好型特征交互（RankMixer）与概率校准系统。
 
-- 本项目使用 Ali-CCP 构建可复现的 CTR / CVR / CTCVR 离线实验，用于推荐算法实习准备。
-- 学习目标、模型优先级和周度验收以根目录的 `推荐算法实习准备学习路径与周计划.md` 为准；数据格式与真实关联示例见 `src/data/README.md`。
-- 当前阶段按“数据审计与预处理 → LR → DeepFM 同协议对照 → ESMM 最小运行与调试记录”推进，再进入更复杂的多任务模型。
-- 截至 2026-11-11：用户计划在 11/11–11/15 投入约 10–12 小时，补做 W2 并推进 W3。后续安排以用户最新时间预算和实际进度为准。
+---
 
-## 指导与实现方式
+## 1. 快速上下文卡片（Agent 必读索引）
 
-- 使用中文交流，解释概念时优先使用本地真实样本，区分业务含义、原始存储和模型张量。
-- 采用“说明目的与关键概念 → 小块实现 → 实际运行 → 核对结果 → 下一步”的方式指导；每一步给出明确输入、输出、运行命令和验收标准。
-- 用户要求指导学习时，围绕当前步骤讲解代码及其原因，给用户保留独立练习和复述空间。用户授权实现时，完成对应实现与必要验证。
-- 每轮优先交付一个可验证的小闭环，避免同时铺开多个模型或一次生成整个项目。
-- 发现计划与数据条件冲突时，先明确事实并调整方案。不得为赶进度编造指标、完成记录或模型提升。
-- 保留用户已有代码和修改；发现问题时指出原因，修改范围应与当前任务一致。
+| 维度 | 约定与真实配置 |
+| :--- | :--- |
+| **总体计划参考** | `推荐算法实习准备学习路径与周计划_v2.md`（重点对齐 W1–W4 主项目主线，M1 封版目标：2026-12-20） |
+| **复盘与面试笔记** | `docs/项目核心要点与复盘笔记.md`（持续沉淀关键工程决策 Why、特征/数据洞察、实验现象归因与面试追问速答卡） |
+| **数据集与说明** | 原始数据位于 `src/data/`（只读，严禁修改或混入新产物）；字段语义、真实关联样例与边界说明以 `src/data/README.md` 为准 |
+| **硬件资源** | 8 × NVIDIA GeForce RTX 4090（日常小闭环优先单卡快速验证，W4 扩大/全量消融利用多卡加速） |
+| **Python 环境** | Conda 环境 `llmrec`（Python 3.10.19，含 NumPy / SciPy / Pandas / PyArrow / scikit-learn / PyTorch），**严禁使用 `base` 环境** |
+| **解释器调用** | 交互终端：`conda run --no-capture-output -n llmrec python -m <module>`<br>非交互 Shell（无 `conda` PATH 时）：`/home/wy/miniconda3/envs/llmrec/bin/python -m <module>` |
+| **单元测试命令** | `/home/wy/miniconda3/envs/llmrec/bin/python -m unittest discover -s tests -v`（纯标准库单测亦可用系统 `python3` 快速校验） |
+| **Git 分支约定** | `origin`: `git@github.com:EyjaYang/CTCVR.git`；日常开发在 `develop` 分支，阶段验收后按用户指令合并至 `main` |
 
-## Python 环境与运行约定
+---
 
-- 统一使用 conda 的 `llmrec` 环境，不使用默认 `base` 环境运行项目实验。
-- 从项目根目录执行命令，推荐显式调用：
+## 2. 项目进度快照与演进路线（截至 2026-12-02）
 
-  ```bash
-  conda run --no-capture-output -n llmrec python path/to/script.py
-  ```
+> **注意**：每次开始工作前必须先执行 `git status -sb` 并检查相关目录，以实时仓库状态为准，不得将下方快照当作静态事实。
 
-- 交互终端也可先执行 `conda activate llmrec`，再运行 Python。
-- 2026-11-11 已核验：该环境使用 Python 3.10.19，具备 NumPy、SciPy、Pandas、PyArrow、scikit-learn 和 PyTorch。此记录不代表已验证所有版本兼容性或 GPU 可用性。
-- 新增依赖前先检查现有能力，优先复用标准库与已有库；依赖调整应记录到项目依赖文件。
-- 不将其他科研项目的环境和代码当成本项目已完成的实现或验证证据。
+### 2.1 当前代码与产物状态
+- **`[已完成]` 数据说明核对**：`src/data/README.md`（已结合官方说明长图核对 23 个特征域、全局 `feature_id`、原始时间划分与无逐条时间戳事实）。
+- **`[已完成]` Step 1 小规模数据审计**：
+  - 代码：`src/data/ali_ccp.py`（字节流三级控制字符解析，保留同域多值与权重）、`scripts/audit_data.py`
+  - 报告与练习：`reports/audit_smoke/{audit.md,audit.json}`、`docs/01_数据审计.md`、`exercise/01_数据审计/`
+- **`[已完成]` Step 2 数据协议 v1 与前缀演练**：
+  - 配置与代码：`configs/data_v1.json`、`src/data/protocol.py`、`scripts/preview_protocol.py`
+  - 报告与文档：`reports/protocol_preview/{preview.md,preview.json}`、`docs/02_数据协议与预处理配置.md`、`exercise/02_数据协议与预处理/`
+- **`[已完成]` Step 3 全量公共特征键索引与关联核验**：
+  - 代码：`src/data/common_index.py`、`scripts/check_common_join.py`
+  - 产物与报告：`data/processed/aliccp_v1/common_keys.sqlite3`（已完成 train `730,600` 行、test `884,212` 行全量公共键字节偏移索引与唯一性校验）、`reports/common_join/summary.json`、`docs/03_公共特征关联核验.md`
+- **`[已完成]` Step 4 方案 A（`data_v2`）10% 用户全量特征编码与解耦分片 Parquet 落盘**：
+  - 配置与代码：`configs/data_v2.json`（SHA256: `e836414d...`）、`src/data/protocol.py`（v1/v2 双版本支持）、`src/data/dataset_builder.py`（16 进程字节分块并行 + 引用计数词表拟合）、`scripts/build_dataset.py`、`tests/`（共 **31 项单测全部通过**）
+  - 产物与报告：`data/processed/aliccp_v2_user10pct/`（总计 `589 MB`：解耦 `common/{train,test}.parquet` + 80 个 Zstd 分片 `samples/{train,validation,test}` + `vocab.json` 总词表 `2,170,742` + `user_train_stats.json` + `quarantine.jsonl` 51 条隔离异常）、`reports/preprocess_v2/{summary.md,summary.json}`
+  - 数据规模：`train` `3,788,959`（26,573 用户，786 转化）、`validation` `424,557`（2,993 用户，116 转化，与 `train` 唯一用户交集为 `0`）、`test` `4,260,687`（29,558 用户，978 转化，与 `train` 重叠用户 `13,016` 占 `44.04%`）
+- **`[待推进]` 后续五大核心模块（对齐最新周计划 v2 W1–W4）**：
+  1. **模块 1（W1：DataLoader、四维评估底座与单任务基线）**：基于 `aliccp_v2_user10pct` 搭建高速解耦 PyTorch DataLoader；实现**多值带权 & `PAD=0` Mask 池化算子**与 `AUC / GAUC / LogLoss / PCOC` 四维评估 + 冷启动/低活 vs 高活用户分群评估；跑通 `LR` 与 `DeepFM / DCN-v2` 基线。
+  2. **模块 2（W2：多目标演进与跷跷板/漂移剖析）**：固定协议与随机种子，依次实现 `Shared-Bottom → ESMM → MMoE → PLE`（可选对比 `AITM` 修正 CVR 漂移），记录参数量、耗时、SSB/DS 与 `PCOC` 漂移现象、负迁移跷跷板效应、Gate 权重分布及高低活分群指标。
+  3. **模块 3（W3 上半周：原生序列注意力 DIN 接入）**：利用 Ali-CCP 多值历史行为域（`109_14`/`110_14`/`127_14`/`150_14`）与候选商品域（`206`/`207`/`216`/`210`）实现带 Padding Mask 的 **DIN Target Attention** 并接入 `PLE`。
+  4. **模块 4（W3 下半周：硬件友好型特征交互 `RankMixer`）**：复现轻量版字节 `RankMixer`（`Multi-head Token Mixing + Per-token FFN`）替换传统特征交叉层接入 `PLE`，对比 `PLE + DeepFM/DCN-v2` 在扩参时的 `GAUC` Scaling 趋势、训练吞吐（Samples/sec）与推理延迟。
+  5. **模块 5（W3 收尾 – W4：负采样先验校准与全量封版）**：
+     - **负采样先验校准（Prior Correction）**：训练集未点击负样本按比例 $r$ 下采样，实证测试集 `AUC/GAUC` 基本不变而 `PCOC` 严重虚高，实施 $\text{logit}_{\text{cal}} = \text{logit} + \ln r$ 修正并对比校准前后 `PCOC` / `LogLoss`；可选对比固定损失权重与 `Uncertainty Weighting / DWA`。
+     - **W4 封版**：8 × RTX 4090 扩大/全量 Ali-CCP 验证核心结论、四组特征分组消融表与一键复现实验报告。
 
-## 数据处理与实验协议
+---
 
-- 原始数据位于 `src/data/`，包括四个 CSV、两个压缩包及 MD5 文件。原始文件保留不变，处理中间文件和训练产物写入单独目录。
-- 当前版本没有可用于逐条排序的显式时间戳。不得将 `sample_id`、行号、压缩包时间或用户历史条目的排列当作时间，不得声称已经做了时间切分或严格还原线上时序。
-- 第一版保留原始 train/test 边界，只从原始 train 中划出 validation；不合并 train/test 后重新随机划分。划分规则、比例、稳定哈希算法、种子和数据子集范围必须记录。
-- 验证集可按 `common_feature_id` 分组稳定划分，避免同一公共记录跨 train/validation；这不等于用户完全隔离，也不等于时间切分。采用其他方案时说明其评估目标和局限。
-- 第一版使用已有曝光日志中的原始正负样本，不人为补造未曝光负例，也不默认做类别平衡。用于调试的等概率数据子集采样与只下采样负例必须区分。
-- 后续若对训练负例下采样，记录保留概率与校正方法；validation/test 不做按标签下采样，不能将不同采样协议的结果直接当作模型对照。
-- 特征字典、频次阈值、截断长度和归一化统计仅在训练部分确定。validation/test 只应用已固定规则，并统计缺失率和未知类别比例。
-- 稀疏特征保留 `(field_id, feature_id, value)`；同一域的多值不可被字典赋值覆盖。类别 ID 不当连续数值，权重不擅自解释为原始行为次数。
-- 先核验 `conversion=1, click=0` 等标签异常并报告数量，再明确处理策略；不能在解析时静默丢弃。
-- 使用小样本先验证解析、关联、切分和读取，再扩大数据规模。小样本指标和前缀抽样检查必须明确标注范围，不外推成全量结论。
-- 预处理产物应具备 schema、数据来源、处理配置与统计报告。可采用分片 Parquet 保存解析后的数据；无需在每次训练时重新解析原始控制字符 CSV。
-- 保存公共特征时优先保留复用关系，避免不加评估地把数百条公共特征重复复制到每条曝光中。
+## 3. 指导与实现工作流约定（必须严格执行）
 
-## 模型、评估与验收
+1. **语言与表达**：全程使用中文交流。解释概念时优先使用本地真实样本（如 `sample_id=24233` 等），严格区分**业务含义**、**原始 CSV 存储结构**与**模型输入张量**。
+2. **「二八分流」推进策略（兼顾 W1–W4 进度与面试防问穿）**：
+   - **80% 工程胶水（AI 快速搭架子 + 用户抓设计逻辑与边界核对）**：
+     - **范围**：底层文件 IO、词表统计与 Parquet 分片落盘、DataLoader 批组装外壳、CLI 参数、训练/评估循环样板、日志与画图脚本。
+     - **方式**：由 Agent 直接高效编写并跑通最小闭环，不让用户在琐碎 API 语法上卡壳；同时用精炼语言讲透**工程决策原因（Why）**与**数据形态变化**，引导用户核对张量 `shape`、统计报表与设计原因（如防泄漏逻辑、`PAD/UNK/MISSING` 边界、解耦存储理由）。
+   - **20% 算法灵魂（AI 搭单测外壳 + 用户亲手推导/填空/手撕）**：
+     - **范围**：与面试高频深挖及必背手撕重合的核心算子，重点锁定 6 大块：① 多值特征带权与 `PAD=0` Mask 池化；② `DeepFM` 二阶交叉 $O(KN)$ 化简；③ `ESMM` 乘法塔与 `MMoE / PLE` 分层专家 Gate 路由；④ `DIN Target Attention`（含 Padding Mask）；⑤ 轻量版 `RankMixer`（`Multi-head Token Mixing + Per-token FFN`）；⑥ `AUC / GAUC / PCOC` 计算与负采样先验校准 $\text{logit}_{\text{cal}} = \text{logit} + \ln r$。
+     - **方式**：Agent 负责搭好周边数据输入与 `unittest` 校验脚手架，将核心前向/指标逻辑控制在 10～30 行内，通过**关键步骤留空补全**或**讲透原理后由用户独立默写通过单测**的方式推进，实现“推项目 = 练手撕”。
+     - *注：若某步用户明确指令“本次直接帮我写完跑通”，则按授权直接完成实现与验证，并在汇报中提炼核心公式供事后复盘。*
+   - **实验现象归因**：跑出真实实验表后，引导用户结合日志数字复述指标变化背后的机理（如负采样后为何 `AUC` 不变而 `PCOC` 偏高），培养真实实验体感。
+3. **验证练习门禁（硬性规则）**：
+   - 每一步按上述二八定位设置轻量、高价值的验证练习（工程步考“设计原因问答 + 统计核验”，算法步考“核心算子实现/单测 + 实验现象复述”）。
+   - 针对给出的验证练习，**必须主动询问用户是否已经完成，并检查用户的练习结果**。
+   - **每一步只有完成了相关的验证和练习之后，才能够告知用户可以进行下一步**。
+4. **复盘笔记持续维护（`docs/项目核心要点与复盘笔记.md`）**：
+   - 每完成一个关键阶段（如数据统计报表核对、新模型实验对照表产出、核心指标归因或重要架构决策），须同步将真实数据洞察（如特征缺失/UNK 规律）、工程与算法决策原因（Why）及面试高频追问速答追加沉淀至 `docs/项目核心要点与复盘笔记.md`，并在对应待办清单打勾，保持与仓库实际进度一致。
+5. **实事求是原则**：
+   - 严格区分 **“已实现”“已运行”“已通过验收”“计划做”**，运行日志、报告数据与结论必须一一对应。
+   - 发现计划与本地数据条件冲突时（如 `v2` 计划口语化提到的“时间切分”与本地无逐条时间戳的冲突），先明确事实并给出合规调整方案；**严禁为赶进度编造指标、完成记录或模型提升**。
+   - 保留用户已有代码、笔记与未提交修改；修改范围严格限定在当前任务内，发现问题时先指出原因。
 
-- CTR 使用曝光样本的 `click` 标签；CVR 是点击条件下的转化概率；CTCVR 是曝光空间的点击并转化概率，三者不可混用。
-- LR 与 DeepFM 优先对比同一数据版本、特征与评估集合上的 CTR AUC / LogLoss；类别不平衡时不以 Accuracy 作为主要结论。
-- ESMM 的基本关系为 `pCTCVR = pCTR × pCVR`。标准训练监督 CTR 与 CTCVR；CVR 条件指标仅在点击样本上评价。
-- 先验证 batch 的 shape、取值范围、标签与输入分离、loss 有限、反向传播和小批次过拟合，再进行正式训练。
-- 模型对照必须固定数据协议和评估集合，记录参数量、训练预算、耗时、种子与真实指标。调参使用 validation，test 用于最终选定方案的评估。
-- 转化正例不足或某一评估子集只有单一类别时，报告样本量与指标不可计算的原因，不伪造 AUC 或宣称稳定提升。
-- 区分“已实现”“已运行”“已通过验收”和“计划做”。运行日志、报告与结论应相互对应。
+---
 
-## 目录建议
+## 4. 数据处理与实验协议红线（防泄漏 / 防错配）
 
-- `configs/`：数据协议与实验配置。
-- `src/data/`：当前原始数据、数据说明及逐步实现的数据处理代码；新产物不要混入原始 CSV。
-- `src/models/`、`src/train/`、`src/metrics/`：按实际任务逐步添加。
-- `scripts/`：审计、预处理与训练入口。
-- `data/processed/`：派生数据、编码字典与 schema。
-- `reports/`：审计报告、实验结果和学习验收记录。
-- `artifacts/`：模型权重及其他训练产物。
-- 不为了目录齐全而创建空模块；若使用版本控制，不纳入原始数据、派生大文件、缓存或模型权重。
+### 4.1 切分、时间戳与子集采样
+- **时间边界事实**：官方说明原始 `train` / `test` 已按时间顺序划分（train 早于 test），**必须保留原始 train/test 边界，严禁合并后重新随机划分**。本地 CSV **没有逐条时间戳字段**，严禁将 `sample_id`、文件行号、压缩包元数据或历史特征排列顺序当作时间戳，不得声称自行完成了逐条时间切分。
+- **验证集划分**：仅从原始 `train` 内部按稳定哈希算法（如 BLAKE2b + 固定种子，禁用随进程变化的内置 `hash()`）分组划出 `validation`（如 `data_v1` 按 `common_feature_id` 分组，或新协议按用户组）。在报告中须准确表述为分组划分及其局限（按 `common_feature_id` 分组不等于 `101` 用户完全隔离）。
+- **开发子集升级约定**：
+  - `configs/data_v1.json` 保留历史对照语义（按 `(source_split, sample_id)` 抽取 2.5% 曝光，`negative_sampling: "none"`）。
+  - **已确认正式开发集采用方案 A**：新建 `configs/data_v2.json` 并生成独立协议 SHA256 指纹，**按用户 `101` 哈希抽取 10% 用户的所有样本**（保留完整用户上下文以支撑 `GAUC` 与高低活用户分群）；显式规定缺少 `101` 域公共记录的回退分桶策略（回退按 `common_feature_id` 哈希），不得覆盖篡改 `data_v1.json`。
+- **等概率子集 vs 负例下采样**：用于加速开发的等概率子集抽样（正负例同比例保留）与仅下采样负例必须严格区分。做负采样与先验校准实验时，**仅对 `train` 的负例按保留概率 $r$ 下采样，`validation` 和 `test` 绝不做按标签下采样**；不同采样协议的原始 LogLoss 不可直接混作模型结构对照。
 
-<!-- codebase-memory-mcp:start -->
-# Codebase Memory
+### 4.2 异常清洗、特征编码与存储
+- **标签链路异常**：先统计报告 `(click=0, conversion=1)` 等异常样本数量，再按协议显式隔离（`quarantine`）并记录，**严禁在底层解析器中静默丢弃**。
+- **防统计泄漏**：特征词表、低频阈值（`min_frequency`）、截断长度与归一化统计量**仅在最终 `train` 集合上拟合**；`validation` / `test` 只读应用固定词表，并统计未知类别（`UNK`）比例与域缺失（`MISSING`）比例。
+- **保留索引语义分离**：每个特征域独立词表，严格区分 `PAD=0`（批内变长补齐，不参与计算）、`UNK=1`（域存在但具体 ID 未入训练词表）、`MISSING=2`（关联后整条样本缺失该特征域），三者不可混用。
+- **多值与权重保留**：稀疏特征保留 `(field_id, feature_id, value)` 完整列表，严禁用字典单值赋值覆盖同域多值；类别 ID 不当连续数值，浮点 `value` 不擅自臆断为原始整数行为次数。
+- **解耦存储防膨胀**：预处理产物采用分片 Parquet（如存放于 `data/processed/<protocol_name>/`），**优先保持 `samples` 与 `common` 分离并通过索引复用**，避免将数百条公共特征重复展开复制到千万级曝光行中；附带保存词表、schema、协议指纹与统计报告。
 
-## Codebase Knowledge Graph (codebase-memory-mcp)
+### 4.3 模型训练、DIN 边界与评估准则
+- **训练前健全性检查（Sanity Check）**：正式训练前必须先验证单个/小批次的张量 `shape`、索引取值范围、标签与输入特征严格分离、Loss 有限（非 NaN/Inf）、梯度正常反传以及**小批次过拟合（Overfit tiny batch）**能力。
+- **任务定义与指标口径**：
+  - `CTR`：全曝光空间预测 `click=1`；类别不平衡下不以 Accuracy 作为主要结论。
+  - `CVR`：点击条件 `click=1` 下预测 `conversion=1`；**CVR 条件评估指标仅在点击样本子集上计算**，严禁把未点击样本的 `conversion=0` 当作点击后未转化负样本评价 CVR。
+  - `CTCVR`：全曝光空间预测 `click=1 & conversion=1`；ESMM 满足 `pCTCVR = pCTR × pCVR`，标准训练在全曝光空间监督 `CTR` 与 `CTCVR`（注意监控乘法/除法数值稳定性）。
+  - `GAUC`：按用户 `101` 分组计算单用户 AUC 后按曝光数（或点击数，需在报告中注明权重口径）加权平均；自动剔除缺失 `101` 或组内只有单一标签的用户，并**同时汇报参与计算的有效用户比例与样本覆盖率**。
+  - `PCOC`（Predicted Click Over Click）：预估概率总和与真实正例总和之比（$\sum \hat{y}_i / \sum y_i$，理想值为 `1.0`），用于度量预估校准度及检验负采样/ESMM 下的概率漂移。
+  - **分群评估**：除全局指标外，按用户在训练集中的活跃度/曝光频次拆分**冷启动/低活用户 vs 高活用户**子群指标，避免单一全局 AUC 掩盖长尾短板。
+  - 若小样本子集中某评估集合转化正例不足或只有单一类别，如实报告样本量与不可计算原因，严禁伪造指标。
+- **DIN 注意力机制表述规范**：Ali-CCP 的用户历史域（`109_14` 类目、`110_14` 店铺、`127_14` 品牌、`150_14` 意图）记录的是过去两周交互实体及累积权重，**无事件级先后时间戳**。实现 DIN 时应对齐候选商品对应域（`206`/`207`/`216`/`210`）做带 Padding Mask 的 **Target Attention（基于候选目标的软注意力集合聚合）**，不得声称还原了严格时间先后顺序的序列演化。
+- **公平对照**：模型横向对比必须锁定同一协议 SHA256 指纹与评估集合，完整记录**随机种子、参数量、训练预算（epoch/batch size）、单 epoch 耗时与真实指标**；使用 `validation` 调参，`test` 仅用于选定方案的最终评估。
 
-This project uses codebase-memory-mcp to maintain a knowledge graph of the codebase.
-ALWAYS prefer MCP graph tools over grep/glob/file-search for code discovery.
+---
 
-### Priority Order
-1. `search_graph` — find functions, classes, routes, variables by pattern
-2. `trace_path` — trace who calls a function or what it calls
-3. `get_code_snippet` — read specific function/class source code
-4. `check_index_coverage` — validate candidate paths and missed ranges before claims
-5. `query_graph` — run Cypher queries for complex patterns
-6. `get_architecture` — high-level project summary
+## 5. 目录职责与 Git 版本控制规范
 
-### Evidence tiers
-- **Scout (Tier 1):** quick positive lookup with few calls and targeted source checks. Mark it provisional; do not make negative or exhaustive claims.
-- **Verify (Tier 2, default):** task-directed graph evidence, relevant trace directions, exact snippets for material claims, and relevant pagination.
-- **Auditor (Tier 3):** bounded-scope full verification with current generation, complete relevant pagination, both call directions and broader relationships when material, and every limitation disclosed.
-- After candidate paths are known in any tier, call `check_index_coverage` once with every evidence path. Add relevant scopes for negative or exhaustive claims. A clean result means no recorded gap, not proof of completeness. For partial, skipped, excluded, stale, pending, or unknown coverage, read/grep the reported ranges or scope before relying on graph results.
+### 5.1 目录结构约定
+- `configs/`：数据协议与模型实验配置（JSON/YAML，纳入版本控制）。
+- `src/data/`：原始压缩包与 CSV（`.gitignore` 已忽略）+ `README.md` + 数据解析/协议/索引/编码模块（`ali_ccp.py`, `protocol.py`, `common_index.py` 等）。**严禁将任何派生数据或报告写入 `src/data/`**。
+- `src/models/`、`src/train/`、`src/metrics/`：按模块推进逐步添加，不提前创建空壳文件。
+- `scripts/`：可复现命令行入口（统一支持从项目根目录以 `python -m scripts.<name>` 调用）。
+- `tests/`：`unittest` 单元测试，每次新增或修改核心数据/模型逻辑需同步补充测试。
+- `docs/` & `exercise/`：分步学习指南、核心要点与复盘笔记（`docs/项目核心要点与复盘笔记.md`）及用户的验证练习记录。
+- `reports/`：轻量级 Markdown / JSON 审计与实验结果报告（可纳入版本控制）。
+- `data/processed/` & `artifacts/`：派生索引、分片 Parquet、词表、模型权重与训练日志（均被 `.gitignore` 忽略，不入库）。
 
-### When to fall back to grep/glob
-- Searching for string literals, error messages, config values
-- Searching non-code files (Dockerfiles, shell scripts, configs)
-- When MCP tools return insufficient results
-
-### Examples
-- Find a handler: `search_graph(name_pattern=".*OrderHandler.*")`
-- Who calls it: `trace_path(function_name="OrderHandler", direction="inbound")`
-- Read source: `get_code_snippet(qualified_name="pkg/orders.OrderHandler")`
-
-### Session resets and subagents
-- At session start or after compaction, confirm the nearest graph project and generation with `list_projects` or `index_status`, then choose Scout, Verify, or Auditor.
-- Before spawning a subagent, query the graph and coverage in the parent. Pass the tier, project, generation/freshness, bounded scope, queries and pagination state, qualified symbols, paths, call-chain findings, coverage evidence with ranges/reasons, source fallback already performed, and unresolved questions in the delegated task context.
-- Do not assume subagents inherit MCP access or the parent conversation. If a child lacks MCP tools, it must not call or claim MCP access. It should use the supplied evidence and read/grep exact source, especially every reported missed-coverage range.
-<!-- codebase-memory-mcp:end -->
+### 5.2 Git 与安全铁律
+- 每次提交前先检查 `git status` 与 `git diff`，仅暂存当前任务相关文件，保留用户其他未提交改动；提交信息需清晰说明具体变更。
+- 新增中间产物或缓存目录时，先核对 `.gitignore` 忽略规则，严禁将原始 CSV、Parquet、SQLite 索引、模型权重（`.pt`/`.ckpt`）或日志提交入库。
+- 本机仓库已配置本地 `core.sshCommand`（使用 `/home/wy/.ssh/id_ed25519_github`）；严禁读取输出私钥内容或将本机凭据写入仓库。
+- 修改文件不代表自动提交或推送；仅在用户明确要求时执行 `git commit` / `git push` / 分支合并，未经明确指令严禁 `--force` 推送、重写远程历史或删除分支。

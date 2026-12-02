@@ -1,0 +1,172 @@
+{
+  "created_at": "2026-11-16T11:20:42+08:00",
+  "stage": "protocol_preview_only",
+  "config": {
+    "protocol_version": 1,
+    "name": "aliccp_v1",
+    "seed": 20261112,
+    "hash_algorithm": "blake2b_64_json_v1",
+    "raw_data_dir": "src/data",
+    "processed_data_dir": "data/processed/aliccp_v1",
+    "subset": {
+      "key": "source_split_and_sample_id",
+      "bucket_count": 1000000,
+      "keep_buckets": 25000
+    },
+    "validation": {
+      "key": "common_feature_id",
+      "bucket_count": 10000,
+      "validation_buckets": 1000
+    },
+    "negative_sampling": "none",
+    "policies": {
+      "invalid_click_conversion": "quarantine",
+      "parse_error": "error",
+      "missing_feature_field": "keep_with_missing_token",
+      "unknown_feature_field": "error",
+      "missing_common_key": "error",
+      "duplicate_common_key": "error",
+      "duplicate_sample_id_within_source": "error"
+    },
+    "encoding": {
+      "fit_on": "train",
+      "vocabulary": "per_field",
+      "min_frequency": 2,
+      "frequency_unit": "training_sample_presence",
+      "reserved_indices": {
+        "PAD": 0,
+        "UNK": 1,
+        "MISSING": 2
+      },
+      "multi_value": "keep_all",
+      "values": "preserve",
+      "pooling": "weighted_mean_abs_sum",
+      "max_tokens_per_field": null
+    },
+    "storage": {
+      "format": "parquet",
+      "layout": "samples_and_common",
+      "compression": "zstd",
+      "rows_per_shard": 50000
+    }
+  },
+  "protocol_sha256": "14140c93fa5b506a6f0aa17a73e79e062e35d14c42ff914ca90a1c17bce59d2f",
+  "scope": {
+    "prefix_rows_per_source": 100000,
+    "common_features_checked": false
+  },
+  "sources": {
+    "train": {
+      "file": "sample_skeleton_train.csv",
+      "file_bytes": 10891589135,
+      "counts": {
+        "rows_scanned": 100000,
+        "quarantined_before_subset": 3,
+        "not_in_subset": 97543,
+        "missing_item_id_rows_scanned": 1
+      },
+      "raw_label_counts": {
+        "0,0": 95586,
+        "0,1": 3,
+        "1,0": 4370,
+        "1,1": 41
+      },
+      "quarantine_examples": [
+        {
+          "line": 27547,
+          "sample_id": "27547"
+        },
+        {
+          "line": 52731,
+          "sample_id": "52731"
+        },
+        {
+          "line": 53713,
+          "sample_id": "53713"
+        }
+      ],
+      "partitions": {
+        "train": {
+          "rows": 2232,
+          "common_groups": 983,
+          "label_counts": {
+            "0,0": 2122,
+            "0,1": 0,
+            "1,0": 110,
+            "1,1": 0
+          }
+        },
+        "validation": {
+          "rows": 222,
+          "common_groups": 109,
+          "label_counts": {
+            "0,0": 216,
+            "0,1": 0,
+            "1,0": 6,
+            "1,1": 0
+          }
+        },
+        "test": {
+          "rows": 0,
+          "common_groups": 0,
+          "label_counts": {
+            "0,0": 0,
+            "0,1": 0,
+            "1,0": 0,
+            "1,1": 0
+          }
+        }
+      }
+    },
+    "test": {
+      "file": "sample_skeleton_test.csv",
+      "file_bytes": 11018450696,
+      "counts": {
+        "rows_scanned": 100000,
+        "quarantined_before_subset": 0,
+        "not_in_subset": 97452,
+        "missing_item_id_rows_scanned": 1
+      },
+      "raw_label_counts": {
+        "0,0": 95181,
+        "0,1": 0,
+        "1,0": 4777,
+        "1,1": 42
+      },
+      "quarantine_examples": [],
+      "partitions": {
+        "train": {
+          "rows": 0,
+          "common_groups": 0,
+          "label_counts": {
+            "0,0": 0,
+            "0,1": 0,
+            "1,0": 0,
+            "1,1": 0
+          }
+        },
+        "validation": {
+          "rows": 0,
+          "common_groups": 0,
+          "label_counts": {
+            "0,0": 0,
+            "0,1": 0,
+            "1,0": 0,
+            "1,1": 0
+          }
+        },
+        "test": {
+          "rows": 2548,
+          "common_groups": 1259,
+          "label_counts": {
+            "0,0": 2413,
+            "0,1": 0,
+            "1,0": 133,
+            "1,1": 2
+          }
+        }
+      }
+    }
+  },
+  "train_validation_common_overlap": 0
+}

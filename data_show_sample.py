@@ -26,5 +26,5 @@ with (DATA_DIR / "sample_skeleton_train.csv").open("rb") as stream:
 
     print({field: len(values) for field, values in features.items()})
 
-common_id, feature_num, blob = common_row.rstrip(b"\r\n").split(b",", 2)
-common_features = parse_features(blob)
+# common_id, feature_num, blob = common_row.rstrip(b"\r\n").split(b",", 2)
+# common_features = parse_features(blob)

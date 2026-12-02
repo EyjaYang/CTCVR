@@ -1,0 +1,797 @@
+{
+  "created_at": "2026-11-26T22:11:51+08:00",
+  "elapsed_seconds": 724.98,
+  "protocol_sha256": "e836414da04ee33654c5453cf1736aa56c9e6805cdebce4bfa7a0ff40a4f726f",
+  "config": {
+    "protocol_version": 2,
+    "name": "aliccp_v2_user10pct",
+    "seed": 20261125,
+    "hash_algorithm": "blake2b_64_json_v1",
+    "raw_data_dir": "src/data",
+    "processed_data_dir": "data/processed/aliccp_v2_user10pct",
+    "subset": {
+      "key": "user_101_or_common_feature_id",
+      "bucket_count": 1000,
+      "keep_buckets": 100
+    },
+    "validation": {
+      "key": "user_101_or_common_feature_id",
+      "bucket_count": 1000,
+      "validation_buckets": 100
+    },
+    "negative_sampling": "none",
+    "policies": {
+      "invalid_click_conversion": "quarantine",
+      "parse_error": "error",
+      "missing_feature_field": "keep_with_missing_token",
+      "unknown_feature_field": "error",
+      "missing_common_key": "error",
+      "duplicate_common_key": "error",
+      "duplicate_sample_id_within_source": "error"
+    },
+    "encoding": {
+      "fit_on": "train",
+      "vocabulary": "per_field",
+      "min_frequency": 2,
+      "frequency_unit": "training_sample_presence",
+      "reserved_indices": {
+        "PAD": 0,
+        "UNK": 1,
+        "MISSING": 2
+      },
+      "multi_value": "keep_all",
+      "values": "preserve",
+      "pooling": "weighted_mean_abs_sum",
+      "max_tokens_per_field": null
+    },
+    "storage": {
+      "format": "parquet",
+      "layout": "samples_and_common",
+      "compression": "zstd",
+      "rows_per_shard": 200000
+    }
+  },
+  "scope": {
+    "mode": "full_files",
+    "max_samples_per_source": null,
+    "workers": 16
+  },
+  "fields": {
+    "common_fields": [
+      "101",
+      "109_14",
+      "110_14",
+      "121",
+      "122",
+      "124",
+      "125",
+      "126",
+      "127",
+      "127_14",
+      "128",
+      "129",
+      "150_14"
+    ],
+    "sample_fields": [
+      "205",
+      "206",
+      "207",
+      "210",
+      "216",
+      "301",
+      "508",
+      "509",
+      "702",
+      "853"
+    ]
+  },
+  "sources": {
+    "train": {
+      "total_common_rows": 730600,
+      "selected_common_rows": 73061,
+      "selected_missing_user_common_rows": 264,
+      "scanned": 42300135,
+      "not_selected": 38086596,
+      "written": 4213516,
+      "raw_quarantined_all": 230,
+      "selected_quarantined": 23
+    },
+    "test": {
+      "total_common_rows": 884212,
+      "selected_common_rows": 88190,
+      "selected_missing_user_common_rows": 241,
+      "scanned": 43016840,
+      "not_selected": 38756125,
+      "written": 4260687,
+      "raw_quarantined_all": 226,
+      "selected_quarantined": 28
+    }
+  },
+  "user_overlap": {
+    "train_val_user_overlap": 0,
+    "train_test_user_overlap": 13016,
+    "test_user_warm_ratio": 0.44035455714189053
+  },
+  "vocab_stats": {
+    "101": {
+      "train_unique_raw": 26573,
+      "kept_ids": 26068,
+      "dropped_low_freq_ids": 505,
+      "vocab_size": 26071
+    },
+    "109_14": {
+      "train_unique_raw": 9772,
+      "kept_ids": 9757,
+      "dropped_low_freq_ids": 15,
+      "vocab_size": 9760
+    },
+    "110_14": {
+      "train_unique_raw": 841612,
+      "kept_ids": 833704,
+      "dropped_low_freq_ids": 7908,
+      "vocab_size": 833707
+    },
+    "121": {
+      "train_unique_raw": 94,
+      "kept_ids": 94,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 97
+    },
+    "122": {
+      "train_unique_raw": 13,
+      "kept_ids": 13,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 16
+    },
+    "124": {
+      "train_unique_raw": 2,
+      "kept_ids": 2,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 5
+    },
+    "125": {
+      "train_unique_raw": 7,
+      "kept_ids": 7,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 10
+    },
+    "126": {
+      "train_unique_raw": 3,
+      "kept_ids": 3,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 6
+    },
+    "127": {
+      "train_unique_raw": 3,
+      "kept_ids": 3,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 6
+    },
+    "127_14": {
+      "train_unique_raw": 216544,
+      "kept_ids": 215363,
+      "dropped_low_freq_ids": 1181,
+      "vocab_size": 215366
+    },
+    "128": {
+      "train_unique_raw": 2,
+      "kept_ids": 2,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 5
+    },
+    "129": {
+      "train_unique_raw": 4,
+      "kept_ids": 4,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 7
+    },
+    "150_14": {
+      "train_unique_raw": 88724,
+      "kept_ids": 88517,
+      "dropped_low_freq_ids": 207,
+      "vocab_size": 88520
+    },
+    "205": {
+      "train_unique_raw": 906698,
+      "kept_ids": 409426,
+      "dropped_low_freq_ids": 497272,
+      "vocab_size": 409429
+    },
+    "206": {
+      "train_unique_raw": 6819,
+      "kept_ids": 6125,
+      "dropped_low_freq_ids": 694,
+      "vocab_size": 6128
+    },
+    "207": {
+      "train_unique_raw": 320545,
+      "kept_ids": 222448,
+      "dropped_low_freq_ids": 98097,
+      "vocab_size": 222451
+    },
+    "210": {
+      "train_unique_raw": 94322,
+      "kept_ids": 91012,
+      "dropped_low_freq_ids": 3310,
+      "vocab_size": 91015
+    },
+    "216": {
+      "train_unique_raw": 122245,
+      "kept_ids": 91560,
+      "dropped_low_freq_ids": 30685,
+      "vocab_size": 91563
+    },
+    "301": {
+      "train_unique_raw": 3,
+      "kept_ids": 3,
+      "dropped_low_freq_ids": 0,
+      "vocab_size": 6
+    },
+    "508": {
+      "train_unique_raw": 5428,
+      "kept_ids": 4850,
+      "dropped_low_freq_ids": 578,
+      "vocab_size": 4853
+    },
+    "509": {
+      "train_unique_raw": 135730,
+      "kept_ids": 83400,
+      "dropped_low_freq_ids": 52330,
+      "vocab_size": 83403
+    },
+    "702": {
+      "train_unique_raw": 60894,
+      "kept_ids": 41132,
+      "dropped_low_freq_ids": 19762,
+      "vocab_size": 41135
+    },
+    "853": {
+      "train_unique_raw": 55908,
+      "kept_ids": 47180,
+      "dropped_low_freq_ids": 8728,
+      "vocab_size": 47183
+    }
+  },
+  "partitions": {
+    "train": {
+      "rows": 3788959,
+      "clicks": 148665,
+      "conversions": 786,
+      "ctr": 0.03923637072874106,
+      "cvr": 0.005287054787609727,
+      "ctcvr": 0.00020744484170982056,
+      "label_counts": {
+        "0,0": 3640294,
+        "0,1": 0,
+        "1,0": 147879,
+        "1,1": 786
+      },
+      "shards": 32,
+      "referenced_common_rows": 65658,
+      "unique_users_101": 26573,
+      "field_quality": {
+        "101": {
+          "missing_rows": 9820,
+          "missing_rate": 0.002591740897697758,
+          "unk_entries": 505,
+          "total_entries": 3779139,
+          "unk_rate": 0.0001336283211599256
+        },
+        "109_14": {
+          "missing_rows": 33962,
+          "missing_rate": 0.008963411850062247,
+          "unk_entries": 15,
+          "total_entries": 259923033,
+          "unk_rate": 5.770939122582491e-08
+        },
+        "110_14": {
+          "missing_rows": 33974,
+          "missing_rate": 0.008966578946882244,
+          "unk_entries": 7908,
+          "total_entries": 938960527,
+          "unk_rate": 8.422079280868429e-06
+        },
+        "121": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "122": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "124": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "125": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "126": {
+          "missing_rows": 2204555,
+          "missing_rate": 0.5818365941674217,
+          "unk_entries": 0,
+          "total_entries": 1584404,
+          "unk_rate": 0.0
+        },
+        "127": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "127_14": {
+          "missing_rows": 36787,
+          "missing_rate": 0.009708999226436602,
+          "unk_entries": 1181,
+          "total_entries": 576888938,
+          "unk_rate": 2.04718780723093e-06
+        },
+        "128": {
+          "missing_rows": 503173,
+          "missing_rate": 0.13279980068404013,
+          "unk_entries": 0,
+          "total_entries": 3285786,
+          "unk_rate": 0.0
+        },
+        "129": {
+          "missing_rows": 1366621,
+          "missing_rate": 0.360685085270123,
+          "unk_entries": 0,
+          "total_entries": 2422338,
+          "unk_rate": 0.0
+        },
+        "150_14": {
+          "missing_rows": 10519,
+          "missing_rate": 0.0027762242874625987,
+          "unk_entries": 207,
+          "total_entries": 514982177,
+          "unk_rate": 4.019556583605805e-07
+        },
+        "205": {
+          "missing_rows": 5,
+          "missing_rate": 1.3196236749988585e-06,
+          "unk_entries": 497272,
+          "total_entries": 3788954,
+          "unk_rate": 0.13124255401358792
+        },
+        "206": {
+          "missing_rows": 5,
+          "missing_rate": 1.3196236749988585e-06,
+          "unk_entries": 694,
+          "total_entries": 3788954,
+          "unk_rate": 0.00018316400779740265
+        },
+        "207": {
+          "missing_rows": 5,
+          "missing_rate": 1.3196236749988585e-06,
+          "unk_entries": 98097,
+          "total_entries": 3788954,
+          "unk_rate": 0.025890258894671194
+        },
+        "210": {
+          "missing_rows": 351,
+          "missing_rate": 9.263758198491987e-05,
+          "unk_entries": 3310,
+          "total_entries": 23101466,
+          "unk_rate": 0.00014328095022194694
+        },
+        "216": {
+          "missing_rows": 1092852,
+          "missing_rate": 0.28843067449397053,
+          "unk_entries": 30685,
+          "total_entries": 2696107,
+          "unk_rate": 0.011381224854948264
+        },
+        "301": {
+          "missing_rows": 0,
+          "missing_rate": 0.0,
+          "unk_entries": 0,
+          "total_entries": 3788959,
+          "unk_rate": 0.0
+        },
+        "508": {
+          "missing_rows": 1150672,
+          "missing_rate": 0.3036908026716573,
+          "unk_entries": 578,
+          "total_entries": 2638287,
+          "unk_rate": 0.00021908154798928244
+        },
+        "509": {
+          "missing_rows": 2948599,
+          "missing_rate": 0.7782082096955919,
+          "unk_entries": 52330,
+          "total_entries": 840360,
+          "unk_rate": 0.06227093150554524
+        },
+        "702": {
+          "missing_rows": 2938548,
+          "missing_rate": 0.7755555021841092,
+          "unk_entries": 19762,
+          "total_entries": 850411,
+          "unk_rate": 0.023238175423412916
+        },
+        "853": {
+          "missing_rows": 2226948,
+          "missing_rate": 0.5877466607582716,
+          "unk_entries": 8728,
+          "total_entries": 5317701,
+          "unk_rate": 0.001641310784491268
+        }
+      }
+    },
+    "validation": {
+      "rows": 424557,
+      "clicks": 16394,
+      "conversions": 116,
+      "ctr": 0.03861436744653839,
+      "cvr": 0.007075759424179578,
+      "ctcvr": 0.00027322597436857713,
+      "label_counts": {
+        "0,0": 408163,
+        "0,1": 0,
+        "1,0": 16278,
+        "1,1": 116
+      },
+      "shards": 16,
+      "referenced_common_rows": 7403,
+      "unique_users_101": 2993,
+      "field_quality": {
+        "101": {
+          "missing_rows": 979,
+          "missing_rate": 0.0023059330078175604,
+          "unk_entries": 423578,
+          "total_entries": 423578,
+          "unk_rate": 1.0
+        },
+        "109_14": {
+          "missing_rows": 3152,
+          "missing_rate": 0.007424209234566854,
+          "unk_entries": 28999,
+          "total_entries": 28461458,
+          "unk_rate": 0.001018886664203921
+        },
+        "110_14": {
+          "missing_rows": 3152,
+          "missing_rate": 0.007424209234566854,
+          "unk_entries": 8184745,
+          "total_entries": 104310178,
+          "unk_rate": 0.0784654494597833
+        },
+        "121": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "122": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "124": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "125": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "126": {
+          "missing_rows": 248882,
+          "missing_rate": 0.5862157495931053,
+          "unk_entries": 0,
+          "total_entries": 175675,
+          "unk_rate": 0.0
+        },
+        "127": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "127_14": {
+          "missing_rows": 3445,
+          "missing_rate": 0.008114340359480589,
+          "unk_entries": 1296548,
+          "total_entries": 64138235,
+          "unk_rate": 0.020214899895514744
+        },
+        "128": {
+          "missing_rows": 59181,
+          "missing_rate": 0.13939471025092037,
+          "unk_entries": 0,
+          "total_entries": 365376,
+          "unk_rate": 0.0
+        },
+        "129": {
+          "missing_rows": 161811,
+          "missing_rate": 0.3811290356771882,
+          "unk_entries": 0,
+          "total_entries": 262746,
+          "unk_rate": 0.0
+        },
+        "150_14": {
+          "missing_rows": 981,
+          "missing_rate": 0.0023106438004790878,
+          "unk_entries": 141898,
+          "total_entries": 57979686,
+          "unk_rate": 0.002447374413169468
+        },
+        "205": {
+          "missing_rows": 1,
+          "missing_rate": 2.355396330763596e-06,
+          "unk_entries": 95859,
+          "total_entries": 424556,
+          "unk_rate": 0.2257864686872874
+        },
+        "206": {
+          "missing_rows": 1,
+          "missing_rate": 2.355396330763596e-06,
+          "unk_entries": 385,
+          "total_entries": 424556,
+          "unk_rate": 0.0009068297232873873
+        },
+        "207": {
+          "missing_rows": 1,
+          "missing_rate": 2.355396330763596e-06,
+          "unk_entries": 25745,
+          "total_entries": 424556,
+          "unk_rate": 0.060639821366321525
+        },
+        "210": {
+          "missing_rows": 55,
+          "missing_rate": 0.00012954679819199776,
+          "unk_entries": 1397,
+          "total_entries": 2582690,
+          "unk_rate": 0.000540908897312492
+        },
+        "216": {
+          "missing_rows": 123348,
+          "missing_rate": 0.290533426607028,
+          "unk_entries": 8508,
+          "total_entries": 301209,
+          "unk_rate": 0.02824616794318895
+        },
+        "301": {
+          "missing_rows": 0,
+          "missing_rate": 0.0,
+          "unk_entries": 0,
+          "total_entries": 424557,
+          "unk_rate": 0.0
+        },
+        "508": {
+          "missing_rows": 125876,
+          "missing_rate": 0.2964878685311984,
+          "unk_entries": 560,
+          "total_entries": 298681,
+          "unk_rate": 0.0018749100210592572
+        },
+        "509": {
+          "missing_rows": 329156,
+          "missing_rate": 0.7752928346488221,
+          "unk_entries": 18547,
+          "total_entries": 95401,
+          "unk_rate": 0.19441096005282962
+        },
+        "702": {
+          "missing_rows": 327989,
+          "missing_rate": 0.7725440871308211,
+          "unk_entries": 7024,
+          "total_entries": 96568,
+          "unk_rate": 0.07273631016485792
+        },
+        "853": {
+          "missing_rows": 249036,
+          "missing_rate": 0.5865784806280429,
+          "unk_entries": 6256,
+          "total_entries": 597855,
+          "unk_rate": 0.010464075737427971
+        }
+      }
+    },
+    "test": {
+      "rows": 4260687,
+      "clicks": 166481,
+      "conversions": 978,
+      "ctr": 0.03907374561895769,
+      "cvr": 0.005874544242285906,
+      "ctcvr": 0.00022954044735039208,
+      "label_counts": {
+        "0,0": 4094206,
+        "0,1": 0,
+        "1,0": 165503,
+        "1,1": 978
+      },
+      "shards": 32,
+      "referenced_common_rows": 88190,
+      "unique_users_101": 29558,
+      "field_quality": {
+        "101": {
+          "missing_rows": 9282,
+          "missing_rate": 0.0021785219144236597,
+          "unk_entries": 1737207,
+          "total_entries": 4251405,
+          "unk_rate": 0.40861950343474684
+        },
+        "109_14": {
+          "missing_rows": 38839,
+          "missing_rate": 0.009115666088590877,
+          "unk_entries": 91434,
+          "total_entries": 288648701,
+          "unk_rate": 0.0003167656728862258
+        },
+        "110_14": {
+          "missing_rows": 38842,
+          "missing_rate": 0.009116370200392566,
+          "unk_entries": 31871272,
+          "total_entries": 1053647224,
+          "unk_rate": 0.03024852272566705
+        },
+        "121": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 103,
+          "total_entries": 3731789,
+          "unk_rate": 2.7600703040820367e-05
+        },
+        "122": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 0,
+          "total_entries": 3731789,
+          "unk_rate": 0.0
+        },
+        "124": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 0,
+          "total_entries": 3731789,
+          "unk_rate": 0.0
+        },
+        "125": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 0,
+          "total_entries": 3731789,
+          "unk_rate": 0.0
+        },
+        "126": {
+          "missing_rows": 2457433,
+          "missing_rate": 0.5767691923861105,
+          "unk_entries": 0,
+          "total_entries": 1803254,
+          "unk_rate": 0.0
+        },
+        "127": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 0,
+          "total_entries": 3731789,
+          "unk_rate": 0.0
+        },
+        "127_14": {
+          "missing_rows": 41708,
+          "missing_rate": 0.009789031674938806,
+          "unk_entries": 5238837,
+          "total_entries": 646093910,
+          "unk_rate": 0.008108476057296376
+        },
+        "128": {
+          "missing_rows": 528898,
+          "missing_rate": 0.1241344412297829,
+          "unk_entries": 0,
+          "total_entries": 3731789,
+          "unk_rate": 0.0
+        },
+        "129": {
+          "missing_rows": 1524274,
+          "missing_rate": 0.3577531041355537,
+          "unk_entries": 0,
+          "total_entries": 2736413,
+          "unk_rate": 0.0
+        },
+        "150_14": {
+          "missing_rows": 9807,
+          "missing_rate": 0.002301741479719116,
+          "unk_entries": 1030337,
+          "total_entries": 578015533,
+          "unk_rate": 0.0017825420618929977
+        },
+        "205": {
+          "missing_rows": 13,
+          "missing_rate": 3.0511511406493836e-06,
+          "unk_entries": 1023079,
+          "total_entries": 4260674,
+          "unk_rate": 0.240121398633174
+        },
+        "206": {
+          "missing_rows": 13,
+          "missing_rate": 3.0511511406493836e-06,
+          "unk_entries": 3075,
+          "total_entries": 4260674,
+          "unk_rate": 0.0007217167987975612
+        },
+        "207": {
+          "missing_rows": 13,
+          "missing_rate": 3.0511511406493836e-06,
+          "unk_entries": 282960,
+          "total_entries": 4260674,
+          "unk_rate": 0.06641202776837656
+        },
+        "210": {
+          "missing_rows": 162,
+          "missing_rate": 3.802203729116924e-05,
+          "unk_entries": 91531,
+          "total_entries": 25955321,
+          "unk_rate": 0.003526483066805454
+        },
+        "216": {
+          "missing_rows": 1294830,
+          "missing_rate": 0.3039016947266955,
+          "unk_entries": 90486,
+          "total_entries": 2965857,
+          "unk_rate": 0.030509225495362724
+        },
+        "301": {
+          "missing_rows": 0,
+          "missing_rate": 0.0,
+          "unk_entries": 0,
+          "total_entries": 4260687,
+          "unk_rate": 0.0
+        },
+        "508": {
+          "missing_rows": 1302118,
+          "missing_rate": 0.3056122169969303,
+          "unk_entries": 3500,
+          "total_entries": 2958569,
+          "unk_rate": 0.0011830043510900033
+        },
+        "509": {
+          "missing_rows": 3344090,
+          "missing_rate": 0.7848710783026306,
+          "unk_entries": 160099,
+          "total_entries": 916597,
+          "unk_rate": 0.17466672921687504
+        },
+        "702": {
+          "missing_rows": 3312398,
+          "missing_rate": 0.7774328412295951,
+          "unk_entries": 60205,
+          "total_entries": 948289,
+          "unk_rate": 0.06348802949311866
+        },
+        "853": {
+          "missing_rows": 2516982,
+          "missing_rate": 0.5907455769456897,
+          "unk_entries": 53852,
+          "total_entries": 5830240,
+          "unk_rate": 0.00923666950245616
+        }
+      }
+    }
+  }
+}

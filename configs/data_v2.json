@@ -1,0 +1,45 @@
+{
+  "protocol_version": 2,
+  "name": "aliccp_v2_user10pct",
+  "seed": 20261125,
+  "hash_algorithm": "blake2b_64_json_v1",
+  "raw_data_dir": "src/data",
+  "processed_data_dir": "data/processed/aliccp_v2_user10pct",
+  "subset": {
+    "key": "user_101_or_common_feature_id",
+    "bucket_count": 1000,
+    "keep_buckets": 100
+  },
+  "validation": {
+    "key": "user_101_or_common_feature_id",
+    "bucket_count": 1000,
+    "validation_buckets": 100
+  },
+  "negative_sampling": "none",
+  "policies": {
+    "invalid_click_conversion": "quarantine",
+    "parse_error": "error",
+    "missing_feature_field": "keep_with_missing_token",
+    "unknown_feature_field": "error",
+    "missing_common_key": "error",
+    "duplicate_common_key": "error",
+    "duplicate_sample_id_within_source": "error"
+  },
+  "encoding": {
+    "fit_on": "train",
+    "vocabulary": "per_field",
+    "min_frequency": 2,
+    "frequency_unit": "training_sample_presence",
+    "reserved_indices": {"PAD": 0, "UNK": 1, "MISSING": 2},
+    "multi_value": "keep_all",
+    "values": "preserve",
+    "pooling": "weighted_mean_abs_sum",
+    "max_tokens_per_field": null
+  },
+  "storage": {
+    "format": "parquet",
+    "layout": "samples_and_common",
+    "compression": "zstd",
+    "rows_per_shard": 200000
+  }
+}

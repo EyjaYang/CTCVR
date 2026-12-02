@@ -1,0 +1,116 @@
+{
+  "protocol_sha256": "14140c93fa5b506a6f0aa17a73e79e062e35d14c42ff914ca90a1c17bce59d2f",
+  "common_key_scope": "complete_files",
+  "common_payload_scope": "distinct_referenced_keys",
+  "sample_prefix_limit_per_source": 100000,
+  "sources": {
+    "train": {
+      "sample_file": "sample_skeleton_train.csv",
+      "common_file": "common_features_train.csv",
+      "indexed_common_rows": 730600,
+      "distinct_referenced_keys": 1092,
+      "distinct_missing_keys": 0,
+      "counts": {
+        "scanned": 100000,
+        "quarantined": 3,
+        "not_selected": 97543,
+        "selected": 2454
+      },
+      "partitions": {
+        "train": {
+          "selected": 2232,
+          "matched": 2232,
+          "missing_common": 0,
+          "missing_user_field": 10
+        },
+        "validation": {
+          "selected": 222,
+          "matched": 222,
+          "missing_common": 0,
+          "missing_user_field": 4
+        },
+        "test": {
+          "selected": 0,
+          "matched": 0,
+          "missing_common": 0,
+          "missing_user_field": 0
+        }
+      },
+      "matched_examples": [
+        {
+          "sample_id": "47",
+          "sample_line": 47,
+          "common_id": "bacff91692951881",
+          "common_line": 353975
+        },
+        {
+          "sample_id": "68",
+          "sample_line": 68,
+          "common_id": "bacff91692951881",
+          "common_line": 353975
+        },
+        {
+          "sample_id": "112",
+          "sample_line": 112,
+          "common_id": "bacff91692951881",
+          "common_line": 353975
+        }
+      ],
+      "missing_examples": []
+    },
+    "test": {
+      "sample_file": "sample_skeleton_test.csv",
+      "common_file": "common_features_test.csv",
+      "indexed_common_rows": 884212,
+      "distinct_referenced_keys": 1259,
+      "distinct_missing_keys": 0,
+      "counts": {
+        "scanned": 100000,
+        "quarantined": 0,
+        "not_selected": 97452,
+        "selected": 2548
+      },
+      "partitions": {
+        "train": {
+          "selected": 0,
+          "matched": 0,
+          "missing_common": 0,
+          "missing_user_field": 0
+        },
+        "validation": {
+          "selected": 0,
+          "matched": 0,
+          "missing_common": 0,
+          "missing_user_field": 0
+        },
+        "test": {
+          "selected": 2548,
+          "matched": 2548,
+          "missing_common": 0,
+          "missing_user_field": 1
+        }
+      },
+      "matched_examples": [
+        {
+          "sample_id": "6",
+          "sample_line": 6,
+          "common_id": "543b0cd53c7d5858",
+          "common_line": 465428
+        },
+        {
+          "sample_id": "22",
+          "sample_line": 22,
+          "common_id": "543b0cd53c7d5858",
+          "common_line": 465428
+        },
+        {
+          "sample_id": "30",
+          "sample_line": 30,
+          "common_id": "543b0cd53c7d5858",
+          "common_line": 465428
+        }
+      ],
+      "missing_examples": []
+    }
+  }
+}
