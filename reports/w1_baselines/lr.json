@@ -1,0 +1,200 @@
+{
+  "created_at": "2026-12-02T17:09:11+08:00",
+  "model_name": "lr",
+  "protocol_sha256": "e836414da04ee33654c5453cf1736aa56c9e6805cdebce4bfa7a0ff40a4f726f",
+  "seed": 2026,
+  "device": "cuda:0",
+  "params": {
+    "total": 2170743,
+    "trainable": 2170743
+  },
+  "hyperparams": {
+    "batch_size": 4096,
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "epochs": 3,
+    "embed_dim": 1,
+    "dropout": 0.0,
+    "max_hist_len": 64,
+    "global_shuffle": true,
+    "init_bias": -3.19812,
+    "use_bf16": true
+  },
+  "best_epoch": 1,
+  "history": [
+    {
+      "train": {
+        "epoch": 1,
+        "steps": 926,
+        "samples": 3788959,
+        "train_loss": 0.16067105800153061,
+        "elapsed_seconds": 35.88,
+        "samples_per_sec": 105604.7
+      },
+      "validation": {
+        "overall": {
+          "samples": 424557,
+          "positives": 16394,
+          "positive_rate": 0.03861436744653839,
+          "auc": 0.5697948860370431,
+          "logloss": 0.16588451010028515,
+          "pcoc": 0.7864423031435142,
+          "gauc_detail": {
+            "gauc": 0.5653264230073319,
+            "valid_users": 2173,
+            "total_users": 2993,
+            "valid_user_ratio": 0.726027397260274,
+            "valid_samples": 401252,
+            "total_samples": 424557,
+            "valid_sample_ratio": 0.9451074885115544
+          },
+          "gauc": 0.5653264230073319
+        },
+        "inference_seconds": 2.46,
+        "inference_samples_per_sec": 172853.7
+      }
+    },
+    {
+      "train": {
+        "epoch": 2,
+        "steps": 926,
+        "samples": 3788959,
+        "train_loss": 0.1402075253640333,
+        "elapsed_seconds": 34.81,
+        "samples_per_sec": 108839.0
+      },
+      "validation": {
+        "overall": {
+          "samples": 424557,
+          "positives": 16394,
+          "positive_rate": 0.03861436744653839,
+          "auc": 0.5604233223131612,
+          "logloss": 0.1720398375362203,
+          "pcoc": 0.6908879171056108,
+          "gauc_detail": {
+            "gauc": 0.5575745160549971,
+            "valid_users": 2173,
+            "total_users": 2993,
+            "valid_user_ratio": 0.726027397260274,
+            "valid_samples": 401252,
+            "total_samples": 424557,
+            "valid_sample_ratio": 0.9451074885115544
+          },
+          "gauc": 0.5575745160549971
+        },
+        "inference_seconds": 2.6,
+        "inference_samples_per_sec": 163212.3
+      }
+    },
+    {
+      "train": {
+        "epoch": 3,
+        "steps": 926,
+        "samples": 3788959,
+        "train_loss": 0.13090613398564935,
+        "elapsed_seconds": 36.26,
+        "samples_per_sec": 104484.8
+      },
+      "validation": {
+        "overall": {
+          "samples": 424557,
+          "positives": 16394,
+          "positive_rate": 0.03861436744653839,
+          "auc": 0.5536055661843524,
+          "logloss": 0.17837509165537674,
+          "pcoc": 0.6407805584661246,
+          "gauc_detail": {
+            "gauc": 0.5513843553901091,
+            "valid_users": 2173,
+            "total_users": 2993,
+            "valid_user_ratio": 0.726027397260274,
+            "valid_samples": 401252,
+            "total_samples": 424557,
+            "valid_sample_ratio": 0.9451074885115544
+          },
+          "gauc": 0.5513843553901091
+        },
+        "inference_seconds": 2.84,
+        "inference_samples_per_sec": 149441.6
+      }
+    }
+  ],
+  "test": {
+    "overall": {
+      "samples": 4260687,
+      "positives": 166481,
+      "positive_rate": 0.03907374561895769,
+      "auc": 0.5882115094148909,
+      "logloss": 0.1659852793612792,
+      "pcoc": 0.8828971639441792,
+      "gauc_detail": {
+        "gauc": 0.5570440546998228,
+        "valid_users": 21676,
+        "total_users": 29558,
+        "valid_user_ratio": 0.7333378442384464,
+        "valid_samples": 4025942,
+        "total_samples": 4260687,
+        "valid_sample_ratio": 0.9449044250375584
+      },
+      "gauc": 0.5570440546998228
+    },
+    "subgroups": {
+      "cold_start": {
+        "samples": 1735924,
+        "positives": 71465,
+        "positive_rate": 0.0411682769522168,
+        "auc": 0.5559538271341676,
+        "logloss": 0.17613335066735827,
+        "pcoc": 0.7160572207838449,
+        "gauc_detail": {
+          "gauc": 0.5489941011801068,
+          "valid_users": 11359,
+          "total_users": 16542,
+          "valid_user_ratio": 0.6866763390158385,
+          "valid_samples": 1593101,
+          "total_samples": 1735924,
+          "valid_sample_ratio": 0.9177250847387328
+        },
+        "gauc": 0.5489941011801068
+      },
+      "low_active": {
+        "samples": 403171,
+        "positives": 17597,
+        "positive_rate": 0.04364649243125126,
+        "auc": 0.5764771468521107,
+        "logloss": 0.18153650927902806,
+        "pcoc": 0.8519343061982347,
+        "gauc_detail": {
+          "gauc": 0.5513533899744443,
+          "valid_users": 2544,
+          "total_users": 3734,
+          "valid_user_ratio": 0.6813069094804499,
+          "valid_samples": 376589,
+          "total_samples": 403171,
+          "valid_sample_ratio": 0.9340676784788589
+        },
+        "gauc": 0.5513533899744443
+      },
+      "high_active": {
+        "samples": 2121592,
+        "positives": 77419,
+        "positive_rate": 0.03649099355578264,
+        "auc": 0.6240416282792034,
+        "logloss": 0.15472671246853884,
+        "pcoc": 1.0439438055400234,
+        "gauc_detail": {
+          "gauc": 0.5643230412931358,
+          "valid_users": 7773,
+          "total_users": 9282,
+          "valid_user_ratio": 0.8374272786037492,
+          "valid_samples": 2056252,
+          "total_samples": 2121592,
+          "valid_sample_ratio": 0.9692023725579659
+        },
+        "gauc": 0.5643230412931358
+      }
+    },
+    "inference_seconds": 26.57,
+    "inference_samples_per_sec": 160354.6
+  }
+}

@@ -1,6 +1,6 @@
 # AGENTS.md — Ali-CCP 多目标精排项目协作与实验规范
 
-> **最后更新**：2026-12-02  
+> **最后更新**：2026-12-04  
 > **定位**：`推荐算法实习准备学习路径与周计划_v2.md` 中的**项目一（基本盘主线 · 反同质化升级版）**——千万级电商精排场景下的多目标建模（PLE/DIN）、硬件友好型特征交互（RankMixer）与概率校准系统。
 
 ---
@@ -20,14 +20,14 @@
 
 ---
 
-## 2. 项目进度快照与演进路线（截至 2026-12-02）
+## 2. 项目进度快照与演进路线（截至 2026-12-04）
 
 > **注意**：每次开始工作前必须先执行 `git status -sb` 并检查相关目录，以实时仓库状态为准，不得将下方快照当作静态事实。
 
 ### 2.1 当前代码与产物状态
 - **`[已完成]` 数据说明核对**：`src/data/README.md`（已结合官方说明长图核对 23 个特征域、全局 `feature_id`、原始时间划分与无逐条时间戳事实）。
 - **`[已完成]` Step 1 小规模数据审计**：
-  - 代码：`src/data/ali_ccp.py`（字节流三级控制字符解析，保留同域多值与权重）、`scripts/audit_data.py`
+  - 代码：`src/data/ali_ccp.py`（字节流三级控制字符解析，保留同域多值与权重 + 业务四组特征常量 `FEATURE_GROUPS` 与 `DIN_TARGET_PAIRS`）、`scripts/audit_data.py`
   - 报告与练习：`reports/audit_smoke/{audit.md,audit.json}`、`docs/01_数据审计.md`、`exercise/01_数据审计/`
 - **`[已完成]` Step 2 数据协议 v1 与前缀演练**：
   - 配置与代码：`configs/data_v1.json`、`src/data/protocol.py`、`scripts/preview_protocol.py`
@@ -36,15 +36,17 @@
   - 代码：`src/data/common_index.py`、`scripts/check_common_join.py`
   - 产物与报告：`data/processed/aliccp_v1/common_keys.sqlite3`（已完成 train `730,600` 行、test `884,212` 行全量公共键字节偏移索引与唯一性校验）、`reports/common_join/summary.json`、`docs/03_公共特征关联核验.md`
 - **`[已完成]` Step 4 方案 A（`data_v2`）10% 用户全量特征编码与解耦分片 Parquet 落盘**：
-  - 配置与代码：`configs/data_v2.json`（SHA256: `e836414d...`）、`src/data/protocol.py`（v1/v2 双版本支持）、`src/data/dataset_builder.py`（16 进程字节分块并行 + 引用计数词表拟合）、`scripts/build_dataset.py`、`tests/`（共 **31 项单测全部通过**）
+  - 配置与代码：`configs/data_v2.json`（SHA256: `e836414d...`）、`src/data/protocol.py`（v1/v2 双版本支持）、`src/data/dataset_builder.py`（16 进程字节分块并行 + 引用计数词表拟合）、`scripts/build_dataset.py`
   - 产物与报告：`data/processed/aliccp_v2_user10pct/`（总计 `589 MB`：解耦 `common/{train,test}.parquet` + 80 个 Zstd 分片 `samples/{train,validation,test}` + `vocab.json` 总词表 `2,170,742` + `user_train_stats.json` + `quarantine.jsonl` 51 条隔离异常）、`reports/preprocess_v2/{summary.md,summary.json}`
   - 数据规模：`train` `3,788,959`（26,573 用户，786 转化）、`validation` `424,557`（2,993 用户，116 转化，与 `train` 唯一用户交集为 `0`）、`test` `4,260,687`（29,558 用户，978 转化，与 `train` 重叠用户 `13,016` 占 `44.04%`）
-- **`[待推进]` 后续五大核心模块（对齐最新周计划 v2 W1–W4）**：
-  1. **模块 1（W1：DataLoader、四维评估底座与单任务基线）**：基于 `aliccp_v2_user10pct` 搭建高速解耦 PyTorch DataLoader；实现**多值带权 & `PAD=0` Mask 池化算子**与 `AUC / GAUC / LogLoss / PCOC` 四维评估 + 冷启动/低活 vs 高活用户分群评估；跑通 `LR` 与 `DeepFM / DCN-v2` 基线。
-  2. **模块 2（W2：多目标演进与跷跷板/漂移剖析）**：固定协议与随机种子，依次实现 `Shared-Bottom → ESMM → MMoE → PLE`（可选对比 `AITM` 修正 CVR 漂移），记录参数量、耗时、SSB/DS 与 `PCOC` 漂移现象、负迁移跷跷板效应、Gate 权重分布及高低活分群指标。
-  3. **模块 3（W3 上半周：原生序列注意力 DIN 接入）**：利用 Ali-CCP 多值历史行为域（`109_14`/`110_14`/`127_14`/`150_14`）与候选商品域（`206`/`207`/`216`/`210`）实现带 Padding Mask 的 **DIN Target Attention** 并接入 `PLE`。
-  4. **模块 4（W3 下半周：硬件友好型特征交互 `RankMixer`）**：复现轻量版字节 `RankMixer`（`Multi-head Token Mixing + Per-token FFN`）替换传统特征交叉层接入 `PLE`，对比 `PLE + DeepFM/DCN-v2` 在扩参时的 `GAUC` Scaling 趋势、训练吞吐（Samples/sec）与推理延迟。
-  5. **模块 5（W3 收尾 – W4：负采样先验校准与全量封版）**：
+- **`[已完成]` 模块 1（W1：高速解耦 DataLoader、核心算子手撕、四维评估底座与 `LR / DeepFM` 单任务基线）**：
+  - 代码：`src/data/dataloader.py`（CSR 零循环向量化 + 全局跨分片 Shuffle + 负采样护栏）、`src/models/layers.py`（手撕算子 ① `weighted_masked_pooling` + 统一小方差 `MultiFieldEmbedding`）、`src/models/baselines.py`（`LR` + 手撕算子 ② `FMInteraction` $O(FD)$ + `DeepFM`）、`src/metrics/ranking.py`（手撕算子 ⑥ `AUC+Tie / GAUC / PCOC` + 高低活分群评估）、`src/train/trainer.py`、`scripts/train_ctr.py`
+  - 实验结果（`reports/w1_baselines/`，Seed=2026，单 epoch 36–45s）：修复 Embedding `xavier_uniform_` 方差失衡与跨分片 CTR 漂移后，正式版 `LR`（Test AUC `0.58821` / GAUC `0.55704` / LogLoss `0.16599`）vs `DeepFM`（Test AUC **`0.59801`** / GAUC **`0.57113`** / LogLoss **`0.16507`**，冷启动/低活/高活三群全面超越 `LR`，并定位出单轮过拟合与冷启动 `UNK=1` 污染导致 `PCOC=0.56` 的根因）。
+- **`[待推进]` 后续四大核心模块（对齐最新周计划 v2 W2–W4）**：
+  1. **模块 2（W2：多目标演进与跷跷板/漂移剖析）**：固定协议与随机种子，依次实现 `Shared-Bottom → ESMM → MMoE → PLE`（可选对比 `AITM` 修正 CVR 漂移），记录参数量、耗时、SSB/DS 与 `PCOC` 漂移现象、负迁移跷跷板效应、Gate 权重分布及高低活分群指标。
+  2. **模块 3（W3 上半周：原生序列注意力 DIN 接入）**：利用 Ali-CCP 多值历史行为域（`109_14`/`110_14`/`127_14`/`150_14`）与候选商品域（`206`/`207`/`216`/`210`）实现带 Padding Mask 的 **DIN Target Attention** 并接入 `PLE`。
+  3. **模块 4（W3 下半周：硬件友好型特征交互 `RankMixer`）**：复现轻量版字节 `RankMixer`（`Multi-head Token Mixing + Per-token FFN`）替换传统特征交叉层接入 `PLE`，对比 `PLE + DeepFM/DCN-v2` 在扩参时的 `GAUC` Scaling 趋势、训练吞吐（Samples/sec）与推理延迟。
+  4. **模块 5（W3 收尾 – W4：负采样先验校准与全量封版）**：
      - **负采样先验校准（Prior Correction）**：训练集未点击负样本按比例 $r$ 下采样，实证测试集 `AUC/GAUC` 基本不变而 `PCOC` 严重虚高，实施 $\text{logit}_{\text{cal}} = \text{logit} + \ln r$ 修正并对比校准前后 `PCOC` / `LogLoss`；可选对比固定损失权重与 `Uncertainty Weighting / DWA`。
      - **W4 封版**：8 × RTX 4090 扩大/全量 Ali-CCP 验证核心结论、四组特征分组消融表与一键复现实验报告。
 

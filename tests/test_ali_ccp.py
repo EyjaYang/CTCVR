@@ -1,6 +1,14 @@
 import unittest
 
-from src.data.ali_ccp import parse_common, parse_features, parse_sample
+from src.data.ali_ccp import (
+    DIN_TARGET_PAIRS,
+    FEATURE_GROUPS,
+    FIELD_IDS,
+    USER_HISTORY_FIELDS,
+    parse_common,
+    parse_features,
+    parse_sample,
+)
 
 
 class ParserTests(unittest.TestCase):
@@ -39,6 +47,15 @@ class ParserTests(unittest.TestCase):
 
     def test_zero_features_and_crlf(self):
         self.assertEqual(parse_common(b"key,0,\r\n").features, {})
+
+    def test_feature_groups_partition_all_23_fields(self):
+        all_grouped = [fid for group in FEATURE_GROUPS.values() for fid in group]
+        self.assertEqual(len(all_grouped), len(FIELD_IDS))
+        self.assertEqual(set(all_grouped), set(FIELD_IDS))
+        self.assertEqual(tuple(hist for hist, _ in DIN_TARGET_PAIRS), USER_HISTORY_FIELDS)
+        for hist_f, target_f in DIN_TARGET_PAIRS:
+            self.assertIn(hist_f, FEATURE_GROUPS["user"])
+            self.assertIn(target_f, FEATURE_GROUPS["item"])
 
 
 if __name__ == "__main__":
